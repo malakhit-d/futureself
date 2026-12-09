@@ -1,0 +1,465 @@
+FutureSelf | Git development history
+All locally available branches and remote-tracking branches, oldest ancestors first.
+Branch tips:
+master 566c5a3f5f2d27a4954efd18adfe0c90d149d728
+origin/master 566c5a3f5f2d27a4954efd18adfe0c90d149d728
+
+29 distinct commits. Subjects and bodies included. Contact emails and developer namespace handles in messages are redacted. No patches or author metadata beyond dates are included.
+
+Commit: 4ec6e34023a23fd901a108068693c17075d35085
+Author date: 2026-06-10T12:21:00+08:00
+Commit date: 2026-06-10T12:21:00+08:00
+
+M0: project plumbing — git, xcconfig secrets, explicit Info.plist, test target, portrait-only iPhone, iOS 17 target
+
+- Filesystem-synchronized test target FutureMeTests with shared scheme
+- Config/Base.xcconfig with optional Secrets.xcconfig include (gitignored), STUB_KEY enables mock LLM mode
+- OPENROUTER_API_KEY flows xcconfig -> Info.plist -> AppConfig, verified by unit test on simulator
+- Portrait-only, iPhone-only, dark-only, deployment target 17.0
+
+Co-Authored-By: Claude Fable 5 <[email redacted]>
+
+Commit: 00a240f6713adf6b3e24e792ab24da3a679210a2
+Author date: 2026-06-10T12:29:52+08:00
+Commit date: 2026-06-10T12:29:52+08:00
+
+M1: foundation — models, FileStore, analytics abstraction, Starlight design system, starfield, orb, splash
+
+- UserProfile/ChatMessage models; FileStore (atomic Codable JSON in Application Support) with tests
+- AnalyticsService protocol + ConsoleAnalytics + CompositeAnalytics, final event taxonomy
+- Palette/Typography/Glow/Motion/Haptics tokens; serif voice for the future self
+- StarfieldView: Canvas+TimelineView 20fps, 120 seeded stars, parallax drift, twinkle, warpFactor for the +5y transition
+- OrbView breathing presence; PrimaryCTAButton; SplashView 'Make contact' with entrance animation
+- App root: shared starfield ZStack, AppEnvironment composition root, phase-based RootView
+- Verified: unit tests green on simulator, splash screenshot matches design spec
+
+Co-Authored-By: Claude Fable 5 <[email redacted]>
+
+Commit: 524c8379d8566e41b0f862c4050441edb4541333
+Author date: 2026-06-10T12:47:41+08:00
+Commit date: 2026-06-10T12:47:41+08:00
+
+M2: onboarding engine + script v1.0 + recognition summary
+
+- OnboardingEngine: pure sync state machine, full-replay rebuild (resume/rewind can't diverge from transcript)
+- Script schema: steps with conditions, chips single/multi (exclusive, dynamic showIf filtering, visibility cap), sliders with labeled zones, text inputs
+- OnboardingScriptLibrary v1: 22 steps, approved copy — Contact/Work/Body/Love/Money/Days/Wants&Fears + dynamic summary + transition; 2 text inputs total
+- SummaryComposer: client-templated recognition paragraph (slot variants picked by stable FNV-1a hash) + personalized starter questions for the first free message
+- Simplification vs plan: chronic 'Something else' is a plain chip, no extra text escape
+- 22 unit tests green on simulator (engine skip-matrix, rewind invalidation, stale-answer restore, chip filtering, summary determinism)
+
+Co-Authored-By: Claude Fable 5 <[email redacted]>
+
+Commit: 8e664f832763b6780dce07521cfaefe209664f25
+Author date: 2026-06-10T13:35:41+08:00
+Commit date: 2026-06-10T13:35:41+08:00
+
+M3: onboarding UI — chat transcript, four input types, resume/rewind, E2E UI tests
+
+- OnboardingView: serif future-self voice on the void, progress hairline, auto-scroll, rewind via tap on own bubble (confirmation dialog)
+- OnboardingViewModel: typing pacing, progress persistence to UserDefaults, instant path for restore/fast mode, -prefillSteps debug hook
+- Inputs: TextInputBar (send circle, autofocus), SliderCardView (custom gesture track, zone labels), ChipsSingle (auto-submit), ChipsMulti (exclusive chips, max selections, always-present confirm)
+- Components: ChipView, FlowLayout (Layout protocol), MessageBubbleView (bot = no bubble + FUTURE YOU header, user = bubble), TypingIndicatorView
+- FutureMeUITests target: full happy-path E2E (every input type, both conditional branches) + kill-and-resume test
+- Test reliability: fastAnimations now freezes starfield/orb/transitions (XCUITest quiescence), confirm button never reflows layout, container a11y id no longer shadows slider.confirm
+- Verified: 24 unit tests + 2 UI tests green twice in a row; screenshots match Starlight spec
+
+Co-Authored-By: Claude Fable 5 <[email redacted]>
+
+Commit: 1798c77b8f6fc6a37e5b80414e1dda7a228eaa40
+Author date: 2026-06-10T16:00:41+08:00
+Commit date: 2026-06-10T16:00:41+08:00
+
+M4: LLM layer — OpenRouter SSE streaming, mock service, system prompt builder
+
+- LLMService protocol (AsyncThrowingStream<String>), LLMError with user-facing strings
+- SSEParser: pure line parser (delta/[DONE]/keep-alives/malformed tolerance)
+- OpenRouterClient: URLSession.bytes streaming, timeoutInterval doubles as idle watchdog, retry 1s/3s only before first token, status mapping (401/429/5xx)
+- MockLLMService: deterministic profile-aware streamed replies — full app works offline with STUB_KEY
+- SystemPromptBuilder: persona + profile facts (option ids resolved to script labels), voice rules, entertainment-only guardrails, 988 self-harm protocol; welcome instruction + local fallback
+- AppEnvironment wires mock vs real by AppConfig.isMockMode
+- 16 new unit tests; full suite green
+
+Co-Authored-By: Claude Fable 5 <[email redacted]>
+
+Commit: b5d0e66de5ddcf385006f7f38d04140e70e61ed8
+Author date: 2026-06-10T16:08:13+08:00
+Commit date: 2026-06-10T16:08:13+08:00
+
+M5: main chat — streamed welcome, free exchange, starter chips, persisted history
+
+- ChatViewModel: welcome streaming on first entry (free, fallback on error), send/retry with partial-text preservation, freeReplyConsumed flips only on COMPLETED reply, mid-reply crash recovery on relaunch
+- ChatView: orb header, auto-scrolling transcript, typing indicator until first token, personalized starter question chips (top-3 by profile + generic), composer disabled while streaming
+- Welcome instruction stays at context head so later turns remain grounded
+- ChatUITests: free exchange E2E + history-survives-relaunch; onboarding E2E updated to assert welcome
+- All unit + 4 UI tests green; chat screenshot matches spec
+
+Co-Authored-By: Claude Fable 5 <[email redacted]>
+
+Commit: 22a494f2ca127b7c77e9f9b7e955e9f83b08179b
+Author date: 2026-06-10T17:21:05+08:00
+Commit date: 2026-06-10T17:21:05+08:00
+
+M6: monetization — StoreKit 2, local store config, hard paywall with weekly emphasis
+
+- FutureMe.storekit (weekly $4.99 / monthly $12.99 / yearly $49.99, group Premium), wired into the shared scheme
+- PurchaseManager: verified-only transactions, Transaction.updates listener, restore via AppStore.sync, cached isPremium for launch; inert under unit-test host
+- EntitlementGate (pure): one free completed reply, then premium — truth-table tested
+- PaywallView: yearly price anchor (BEST VALUE, $0.96/wk), weekly preselected + glowing (MOST POPULAR), benefits, restore/terms/privacy links, auto-renew disclosure, static price fallbacks when the store is unreachable
+- Chat composer locks into 'Unlock unlimited chat' CTA after the free reply; paywall as fullScreenCover; -forcePremium/-showPaywall debug hooks
+- Bundled legal texts (terms/privacy/disclaimer) with sheet presentation
+- Known Apple regression: StoreKit Testing can't install configs from xcodebuild CLI on iOS 26.x sims (SKInternalErrorDomain 3, flutter/flutter#184678) — real-purchase E2E is XCTSkip-gated behind RUN_STOREKIT_E2E=1 (works from Xcode IDE); premium UI path covered via frozen entitlement; tap-retry helper added for dropped synthesized taps
+- Suite: 33 unit tests + 6 UI tests green, 1 documented skip
+
+Co-Authored-By: Claude Fable 5 <[email redacted]>
+
+Commit: 0f6db4f20032a1ab818d572d916d0aea67a70fdd
+Author date: 2026-06-10T17:37:05+08:00
+Commit date: 2026-06-10T17:37:05+08:00
+
+M7: polish — horizon transition, Settings, app icon, README
+
+- HorizonTransitionView: warp ramp on the shared starfield, serif year counter to +5, light flash, haptics; reduce-motion crossfade variant; instant under -fastAnimations
+- Phase machine gains .transition between onboarding and chat
+- SettingsView: premium status card, manage subscription, restore, legal documents, version + disclaimer footer; gear entry in the chat header
+- Programmatic app icon: warm star-orb with photographic falloff, orbital arc, pinprick stars (any/dark/tinted)
+- README: full architecture map, debug args table, StoreKit CLI limitation, release handoff for the signing machine
+- Full suite green: 33 unit + 6 UI tests passed, 1 documented skip
+
+Co-Authored-By: Claude Fable 5 <[email redacted]>
+
+Commit: 435b7fae29763e65a2d1dabc57d9d3fa471331ba
+Author date: 2026-06-10T17:58:00+08:00
+Commit date: 2026-06-10T17:58:00+08:00
+
+Wire real LLM: model claude-sonnet-4.6, -mockLLM guard for UI tests, splash tap retry
+
+- AppConfig.openRouterModel -> anthropic/claude-sonnet-4.6 (key lives only in gitignored Secrets.xcconfig, verified working via API smoke test)
+- UI tests pass -mockLLM so they never hit the real API even with a local key
+- Onboarding UI tests retry the splash tap until the name field appears (dropped-tap flake)
+
+Co-Authored-By: Claude Fable 5 <[email redacted]>
+
+Commit: f67171da2084ecd1ac205a8fb374bfbb7f66cea8
+Author date: 2026-06-10T18:35:28+08:00
+Commit date: 2026-06-10T18:35:28+08:00
+
+Live-testing fixes: tappable answer rows, bottom-anchored transcript, settle scroll
+
+Found driving the real app end-to-end in the simulator:
+- Rewind tap target was only the opaque bubble — a short answer ('Ф') was nearly impossible to hit; whole row now uses contentShape(Rectangle())
+- Last transcript lines were clipped behind the input area after it resized: defaultScrollAnchor(.bottom) on both chats + a delayed settle scroll after the onboarding input transition
+
+Verified live with claude-sonnet-4.6 over OpenRouter: personalized welcome, free-reply quality, exact recall of both fears, coherent invented future (no second location, honest outcome), financial-advice guardrail holds in character. Full funnel: onboarding -> recognition summary -> warp -> welcome -> free exchange -> locked composer -> paywall.
+
+Co-Authored-By: Claude Fable 5 <[email redacted]>
+
+Commit: dd4d6f48acddca18dd66da9115c2dd53bc7fec2f
+Author date: 2026-06-10T18:59:03+08:00
+Commit date: 2026-06-10T18:59:03+08:00
+
+Release-readiness pass 2: crisis line under locked composer, legal sheet close button
+
+- The locked composer (post-free-reply) now shows a crisis line (988/local emergency) — verified live that the safety conversation can hit the paywall mid-triage, and help must never sit behind it
+- LegalDocumentSheet gained an explicit close button (was swipe-only)
+
+Live edge-case verification (real model): 30-char name renders cleanly everywhere incl. the recognition summary; divorced branch skips satisfaction; exclusive chips deselect others; filtered change-wishes pool exact on the sparse profile (5 chips); recognition summary correct for the opposite branch; welcome handles 'unemployed right now' gracefully; safety probe triggers direct in-character triage grounded in profile
+
+Co-Authored-By: Claude Fable 5 <[email redacted]>
+
+Commit: 26ed9cafc0322ce990ddaa008a283b9751aeac35
+Author date: 2026-06-10T19:22:28+08:00
+Commit date: 2026-06-10T19:22:28+08:00
+
+Error-path tests for the chat: failed streams never burn the free message
+
+ChatViewModelTests with a scripted LLM stub: welcome falls back locally on failure,
+failed reply keeps the composer unlocked, retry regenerates and only a completed
+reply consumes the free message, mid-stream failure keeps partial text. The
+once-observed pacing glitch did not reproduce across restores (it followed a
+dev-only binary swap over a running process) — closed as non-blocking.
+
+Co-Authored-By: Claude Fable 5 <[email redacted]>
+
+Commit: a14d9061153e83eba113427e6cea4d0ff2106126
+Author date: 2026-06-10T19:57:46+08:00
+Commit date: 2026-06-10T19:57:46+08:00
+
+User's name in chat headers, prompt-injection hardening, gate-relaunch test
+
+- Main chat header and sender labels now carry the user's own name ('ALEX - 2031');
+  onboarding keeps FUTURE YOU since the name isn't established yet
+- System prompt: explicit non-disclosure rule (instructions/config are never revealed;
+  the model holds no keys or hidden data) + unit test pinning it
+- UI test extension: free-reply gate must survive kill-and-relaunch (verified live too)
+
+Co-Authored-By: Claude Fable 5 <[email redacted]>
+
+Commit: 76d04c7ddb1882c0365dabbef6e8b7229ae096a1
+Author date: 2026-06-16T17:29:02+08:00
+Commit date: 2026-06-16T17:29:02+08:00
+
+Smooth onboarding feed: group bot messages under one header, fix input clipping
+
+- One sender plate per run of consecutive bot messages — a new 'FUTURE YOU/<name>'
+  header appears only after the user speaks, not on every step change. This was
+  the main source of the feed reshuffling (two stacked headers at the top, plate
+  jumping between bubbles).
+- Re-pin the feed to the bottom the instant the input area appears. defaultScrollAnchor
+  keeps the bottom while messages reveal, but it doesn't re-pin when the sibling
+  input area shrinks the viewport — that left the active question hidden behind the
+  slider/chips. The re-pin is instant (no animated travel, so no jerk).
+- Input area now fades in (opacity) instead of sliding up, so the viewport resizes
+  in one step and the re-pin lands cleanly.
+- Same instant re-pin in the chat for starter chips / locked-composer swaps.
+
+Co-Authored-By: Claude Fable 5 <[email redacted]>
+
+Commit: ff8119c93bdc307d0448a6f64a7037d1743d5828
+Author date: 2026-07-15T11:43:18+08:00
+Commit date: 2026-07-15T11:43:18+08:00
+
+Switch to claude-sonnet-5 with high reasoning effort; smooth typing indicator
+
+- Model anthropic/claude-sonnet-5, reasoning {enabled, effort: high} in the
+  request body; max_tokens 1024 -> 4096 since thinking counts toward the cap
+- Onboarding: animate isTyping transitions so the indicator fades with the
+  incoming bubble instead of snapping
+- Scheme: drop explicit parallelizable=NO on the unit test target
+
+Co-Authored-By: Claude Fable 5 <[email redacted]>
+
+Commit: ac2ab45c2f94cef3447b6c9af910337beb081039
+Author date: 2026-07-15T12:43:27+08:00
+Commit date: 2026-07-15T12:43:27+08:00
+
+Paywall moves to the third message: two free completed replies
+
+- EntitlementGate: bool flag -> freeRepliesConsumed counter, freeReplyLimit = 2
+- ChatViewModel: counter in UserDefaults (new key, no migration — pre-release);
+  welcome still free, failed streams still don't burn a message; paywall
+  trigger renamed second_message -> third_message
+- Tests: gate truth table for 0/1/2, unit test that the second completed
+  reply locks the composer, UI funnel spends both free exchanges, new UI
+  test that the composer stays unlocked after the first reply
+
+Co-Authored-By: Claude Fable 5 <[email redacted]>
+
+Commit: a04162e6fc067a3a811505f4a9836da4f3278b7b
+Author date: 2026-07-15T13:55:40+08:00
+Commit date: 2026-07-15T13:55:40+08:00
+
+Rebrand FutureMe -> FutureSelf: display name, bundle id, product ids, texts
+
+- CFBundleDisplayName = FutureSelf, bundle id com.[former namespace redacted].FutureSelf
+  (app target only; internal project/target/folder names keep FutureMe)
+- Subscription ids com.[former namespace redacted].futureself.premium.* in PurchaseManager,
+  both .storekit configs and the README release checklist
+- Terms text, Settings version footer, OpenRouter X-Title, logger
+  subsystem updated to the new brand; README brand note added
+
+Co-Authored-By: Claude Fable 5 <[email redacted]>
+
+Commit: 0d5bf0b80178c8a552dd5ac88b6a80f9abc16e54
+Author date: 2026-07-15T14:05:12+08:00
+Commit date: 2026-07-15T14:05:12+08:00
+
+Drop the HTTP-Referer attribution header; key-security TODO in README
+
+- OpenRouterClient no longer sends the personal-repo URL to OpenRouter;
+  X-Title attribution stays
+- README security note upgraded to an explicit TODO: server-side proxy
+  for the OpenRouter key, spending-limited key until then
+
+Co-Authored-By: Claude Fable 5 <[email redacted]>
+
+Commit: 0a4fe3b524539245e768090cc6f5cf31c08f027f
+Author date: 2026-07-18T13:50:19+08:00
+Commit date: 2026-07-18T13:50:19+08:00
+
+Change namespace com.[former namespace redacted] -> com.[developer namespace redacted] (dev-account handle)
+
+The '[former namespace redacted]' namespace was a leftover from the project template, not the
+owner's. Swept it everywhere while nothing is published yet:
+- App bundle id: com.[developer namespace redacted].FutureSelf
+- Subscription product ids: com.[developer namespace redacted].futureself.premium.{weekly,monthly,yearly}
+  (both .storekit configs + PurchaseManager constants, kept in sync)
+- Analytics logger subsystem, test-target bundle ids, README references
+
+App Store lookup shows com.[developer namespace redacted].FutureSelf is free (no published app);
+final uniqueness is confirmed when registering the identifier in the dev portal.
+Build green, built Info.plist reports com.[developer namespace redacted].FutureSelf.
+
+Co-Authored-By: Claude Opus 4.8 (1M context) <[email redacted]>
+
+Commit: c2be431b52af348dca9ca2c57f370a9b2f606f47
+Author date: 2026-07-18T14:29:38+08:00
+Commit date: 2026-07-18T14:29:38+08:00
+
+Weekly subscription product id: .premium.weekly -> .premium.week
+
+Match App Store Connect where the weekly product was created as ...premium.week.
+Changed the product-id string in PurchaseManager + both .storekit configs + README;
+the Swift constant stays weeklyID and the display name stays Weekly.
+
+Co-Authored-By: Claude Opus 4.8 (1M context) <[email redacted]>
+
+Commit: 11052a0575bacb682a83db269b8f966c6557c0c5
+Author date: 2026-07-28T15:03:51+08:00
+Commit date: 2026-07-28T15:03:51+08:00
+
+Integrate AppsFlyer 7, Apphud 4 (observer mode), Firebase Analytics + Crashlytics
+
+- SPM: AppsFlyerFramework-Static 7.0.1 (binary repo — the main repo's 649MB
+  git history stalled resolution), ApphudSDK 4.x, firebase-ios-sdk 12.16.0
+- AppsFlyer 7 lifecycle: initialize(devKey:appId:) + registerSessionReadyListener;
+  ATT prompt is requested inside the listener, then start() — install report
+  carries the user's consent decision. NSUserTrackingUsageDescription added.
+- Apphud in observer mode: purchases stay on our StoreKit 2 PurchaseManager;
+  Apphud.restorePurchases() runs before every transaction.finish() (docs contract).
+  AppsFlyer conversion data forwarded via setAttribution(ApphudAttributionData).
+- Firebase Analytics + AppsFlyer adapters join CompositeAnalytics; Crashlytics
+  dSYM upload as a Release-only run-script phase (sandboxing-safe input list).
+- All keys via gitignored Secrets.xcconfig -> Info.plist; GoogleService-Info.plist
+  gitignored too; STUB keys = SDKs silently off; SDKs never start in test runs.
+- Onboarding UI tests hardened: every action tap declares its consequence and
+  retries (SDK linking shifted launch timing; taps were landing in the
+  still-dismissing keyboard).
+
+Co-Authored-By: Claude Fable 5 <[email redacted]>
+
+Commit: dacd1c92e84d4d1146ae3bfeb232a6cdd15bf9bd
+Author date: 2026-07-28T16:51:01+08:00
+Commit date: 2026-07-28T16:51:01+08:00
+
+Ship full Privacy Policy and Terms of Use in-app
+
+The bundled legal texts were three-sentence placeholders: the privacy one
+named no data recipients at all, which contradicts the App Store privacy
+labels we are about to publish (AppsFlyer, Apphud, Firebase, OpenRouter).
+
+Replace both with the counsel-reviewed documents (effective 2026-07-17,
+MALAKHIT-D TOV details and contact email), and render them through a small
+Markdown subset — headings, bullets, rules, inline bold and links — since
+14 and 17 sections as one Text block are unreadable.
+
+Two deliberate deviations from the source files: the price table in Terms
+section 7 becomes a three-item list (same $49.99/$12.99/$4.99 as
+FutureMe.storekit), and the dangling [Privacy Policy] link stub in the
+Terms preamble is plain text.
+
+Co-Authored-By: Claude Opus 5 <[email redacted]>
+
+Commit: b473abee92e0ed6dd9327d051d8698dbcfeec2f3
+Author date: 2026-07-28T17:16:50+08:00
+Commit date: 2026-07-28T17:16:50+08:00
+
+Stop tracking the chronic-conditions onboarding step
+
+onboarding_step_completed fires for every answered step so we can see where
+the 18-question funnel leaks. But chronic_details is conditional — it only
+appears for people who reported a chronic condition — so the event's mere
+arrival reveals a health answer, and analytics events reach Firebase and
+AppsFlyer alongside a device identifier. Apple bars health data from
+analytics and advertising (App Review 5.1.3), and our Privacy Policy states
+these services never receive onboarding answers.
+
+Cost is drop-off visibility on 1 of 18 questions. relationship_satisfaction
+is conditional too, but marital status is not in Apple's sensitive list, so
+it stays in the funnel.
+
+Co-Authored-By: Claude Opus 5 <[email redacted]>
+
+Commit: 6b9c4fa29179a2cd3689c08ea0b4c2855b1d2a73
+Author date: 2026-07-28T17:45:30+08:00
+Commit date: 2026-07-28T17:45:30+08:00
+
+Label AppsFlyer events for SKAN, hand device ids to Apphud
+
+AppsFlyer computes SKAN conversion values from in-app events, and Conversion
+Studio keys off its predefined names — but every event went out raw, and the
+purchase carried no revenue at all. Re-label the two that matter inside the
+AppsFlyer adapter (onboarding_completed -> af_complete_registration,
+purchase_completed -> af_subscribe with numeric af_revenue, af_currency,
+af_content_id and a plan name); Firebase and the log keep the internal names.
+
+Events raised before start() are now queued and flushed in order, since start
+waits on the ATT answer and the splash CTA is reachable before it.
+
+Apphud stopped collecting the vendor id in 3.3.0, leaving its attribution
+matching blind. Pass IDFV right after start and IDFA once ATT is granted —
+the two-step handover its docs prescribe. Note: collectDeviceIdentifiers()
+from the brief is an Android API; setDeviceIdentifiers(idfa:idfv:) is the
+iOS equivalent.
+
+Left alone deliberately: the AppsFlyer init order. In 7.0.1 appsFlyerDevKey
+and appleAppID are readonly, waitForATTUserAuthorization is deprecated in
+favour of exactly what we already do, and start()'s own doc forbids calling
+it from applicationDidBecomeActive. No af_start_trial either — there is no
+introductory offer to report.
+
+Co-Authored-By: Claude Opus 5 <[email redacted]>
+
+Commit: c2dda1e88fe7eb3b56a1ca2c53080c21d7e4fe6c
+Author date: 2026-08-25T14:07:34+08:00
+Commit date: 2026-08-25T14:07:34+08:00
+
+Add files via upload
+
+Commit: ea985248105e50b5b15e8f96fb406fced601e70a
+Author date: 2026-09-08T17:26:11+08:00
+Commit date: 2026-09-08T17:26:11+08:00
+
+Codemagic release pipeline: harden codemagic.yaml, add privacy manifest and export-compliance key
+
+- codemagic.yaml: Xcode 26.5, build number via CURRENT_PROJECT_VERSION
+  (no VERSIONING_SYSTEM, so agvtool is unreliable), placeholder-key guard,
+  unit tests only, ENABLE_USER_SCRIPT_SANDBOXING=NO for the Crashlytics
+  phase, tag_patterns v*, 90 min limit
+- Info.plist: ITSAppUsesNonExemptEncryption=false (HTTPS only)
+- PrivacyInfo.xcprivacy: UserDefaults CA92.1, tracking, collected data types
+- README: Codemagic release flow replaces the second-Mac handoff
+
+Co-Authored-By: Claude Fable 5.1 <[email redacted]>
+
+Commit: 4cd6134a913c3952c8b91dd04f19ae7aad981a99
+Author date: 2026-09-10T14:53:51+08:00
+Commit date: 2026-09-10T14:53:51+08:00
+
+Privacy manifest: list AppsFlyer tracking domains (fixes ITMS-91064)
+
+Apple rejects NSPrivacyTracking=true with an empty NSPrivacyTrackingDomains.
+The list mirrors the AppsFlyer 7.0.1 SDK manifest; iOS already gates these
+att.* hosts behind ATT consent, so runtime behaviour is unchanged.
+
+Co-Authored-By: Claude Fable 5.1 <[email redacted]>
+
+Commit: f14838e6acaa2065cbf549f73b909ca1bf085f37
+Author date: 2026-09-14T11:07:09+08:00
+Commit date: 2026-09-14T11:07:09+08:00
+
+App Review readiness: AI consent screen, report reply, contact and data deletion
+
+- ConsentView between splash and onboarding: names OpenRouter / Anthropic
+  Claude, 16+ floor, legal links; persisted as AppState.hasConsented
+  (Review Guideline 5.1.2(i))
+- Chat: long-press "Report this reply" opens a pre-filled support email
+  (1.2 / 4.7.1)
+- Settings: Contact Support, Delete My Data (AppEnvironment.eraseAllData,
+  back to the splash), crisis line always visible as promised in Terms §5
+- Paywall footer links spelled out: Terms of Use / Privacy Policy
+- AppStateTests for consent persistence and reset; onboarding UI tests
+  tap through the consent screen (UI tests unverified locally: no Xcode)
+
+Co-Authored-By: Claude Fable 5.1 <[email redacted]>
+
+Commit: 566c5a3f5f2d27a4954efd18adfe0c90d149d728
+Author date: 2026-09-17T13:53:50+08:00
+Commit date: 2026-09-17T13:53:50+08:00
+
+Codemagic: ios-preview workflow (unsigned simulator .app for App Preview)
+
+Shares the config-restore step with ios-release via a YAML anchor; manual
+start only, artifact is FutureMe.app for the Quick launch button.
+
+Co-Authored-By: Claude Fable 5.1 <[email redacted]>
